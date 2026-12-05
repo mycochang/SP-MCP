@@ -1,118 +1,26 @@
-# SP-MCP
+# SP-MCP v2 — Minimal Whole-Machine & Whole-Screen Distraction Blocker
 
-Bridge between the amazing [Super Productivity](https://github.com/johannesjo/super-productivity/) app and MCP (Model Context Protocol) servers for Claude Desktop integration.
+All task, project, tag, board, and habit management has migrated to `arbor-ops`.
+`SP-MCP` now exists for **one purpose**: blocking distractions cleanly on KDE Plasma Wayland.
 
-This MCP and plugin allows Claude Desktop to directly interact with Super Productivity through the MCP protocol. Create update,tasks, manage projects and tags, and get information from Super Productivity.
+## Exposed MCP Tools (9 total)
 
-Make sure to backup your Super Productivity before using in case of data loss. I've provided a plugin.zip for convenience but feel free to make your own from the files.
+### Core Distraction Blocker (6)
+- `block_start` — starts a focus block via `sp-block` (KDE DND + kills/suppresses ZapZap & Signal + focus ledger + optional BT audio / GCal / T3 sidebar focus mode).
+- `block_stop` — closes the active block, releases DND, relaunches ZapZap & Signal in tray, cancels audio auto-off timers, writes receipt.
+- `block_status` — returns active focus block, `focus-quiet` state, `sp-screen-lock` state, and `focus_audio` state.
+- `screen_lock` — on-demand multi-monitor opaque fullscreen hard lock (`sp_screen_lock.py` + KWin 6 `SP-FOCUS-LOCK` `disableglobalshortcuts=true` & all-desktops rule + systemd watchdog).
+- `screen_unlock` — releases active hard screen lock immediately.
+- `focus_audio` — unified `mpv` IPC controller on `/var/tmp/mpv-focus-socket-$USER` with mandatory Baseus Bluetooth headphone guard (`A4:40:3D:FB:84:DD`).
 
-(Can't delete tasks right now (but it can mark them as done))
+### Stage 1A Temporary Export Tools (3 — slated for Stage 1B removal)
+- `get_tasks` — read-only active Super Productivity tasks for one-time `arbor-ops` migration.
+- `get_archived_tasks` — read-only archived Super Productivity tasks for one-time `arbor-ops` migration.
+- `get_projects` — read-only Super Productivity projects for export mapping and `tax-sp-status`.
 
-## Demo
+## Running & Testing
 
-https://github.com/user-attachments/assets/cc118173-023f-48cb-8213-427027e475af
-
-
-## Requirements
-
-- Super Productivity 14.0.0 or higher
-- Claude Desktop
-- Python 3.8 or higher
-
-## Installation
-
-### Automatic Setup
-
-**Windows:**
-1. Clone this repo
-2. Run `setup.bat`
-3. Follow the prompts
-
-**Linux/Mac UNTESTED:**
-1. Clone this repo
-2. Run `chmod +x setup.sh && ./setup.sh`
-3. Follow the prompts
-
-The setup scripts will preserve any existing MCP servers in your Claude Desktop configuration.
-
-You'll still have to install the plugin.zip manually in Super Productivity in settings->plugins.
-
-Once that's done, restart claude (and Super Prod for good measure) and you should be able to access your files
-
-### Manual Setup
-
-1. **Install Python dependencies:**
-   ```bash
-   pip install mcp
-   ```
-
-2. **Set up MCP server:**
-   Copy `mcp_server.py` to your data directory:
-   - Windows: `%APPDATA%\super-productivity-mcp\`
-   - Linux: `~/.local/share/super-productivity-mcp/`
-   - macOS: `~/Library/Application Support/super-productivity-mcp/`
-
-3. **Configure Claude Desktop:**
-   Edit Claude's config file and add to `mcpServers`:
-   ```json
-   "super-productivity": {
-     "command": "python3",
-     "args": ["/path/to/mcp_server.py"]
-   }
-   ```
-
-4. **Install the plugin:**
-   - Open Super Productivity → Settings → Plugins
-   - Click "Upload Plugin"
-   - Select `plugin.js`
-
-5. **Restart Claude Desktop**
-
-## Usage
-
-### Creating Tasks
+```bash
+uv run python -m unittest discover -s tests -p "test_*.py" -v
+node tests/run_tests.js
 ```
-"Create a task to review the quarterly budget #finance +work"
-```
-
-### Task Management
-```
-"Show me all my tasks"
-"Mark the budget review task as complete"
-"Update the task 'Meeting prep' with notes about the agenda"
-```
-
-### Project and Tag Management
-```
-"Create a new project called 'Website Redesign'"
-"Show me all projects"
-"Get all tags"
-```
-
-## Dashboard
-
-Access the SP-MCP dashboard from the menu. The dashboard shows:
-- Real-time statistics
-- Connection status
-- Activity logs
-- Settings (polling frequency: default 2 seconds)
-
-## Communication
-
-The plugin uses file-based communication through:
-- Windows: `%APPDATA%\super-productivity-mcp\`
-- Linux: `~/.local/share/super-productivity-mcp/`
-- macOS: `~/Library/Application Support/super-productivity-mcp/`
-
-Commands are exchanged through `plugin_commands/` and `plugin_responses/` directories.
-
-## Troubleshooting
-
-### Plugin Not Loading
-- Check Super Productivity version (14.0.0+ required)
-- Verify plugin permissions include `nodeExecution`
-
-### Commands Not Working
-- Verify both plugin and MCP server are running
-- Check file permissions on communication directories
-- Check `mcp_server.log` in the data directory

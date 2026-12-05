@@ -1,20 +1,21 @@
 {
   "id": "sp-mcp-bridge",
-  "name": "MCP Bridge",
-  "description": "Bridge between Super Productivity and MCP (Model Context Protocol) servers for Claude Desktop integration",
-  "version": "1.0.0",
+  "name": "MCP Bridge (Distraction Blocker / Read-Only Export)",
+  "description": "Minimal read-only Super Productivity task export bridge (Stage 1A). Task CRUD migrated to arbor-ops; SP-MCP now focuses on whole-machine & whole-screen distraction blocking.",
+  "version": "2.0.0",
   "manifestVersion": 1,
-  "author": "Super Productivity Team",
-  "homepage": "https://github.com/johannesjo/super-productivity",
+  "author": "Michael Chang / Super Productivity",
+  "homepage": "https://github.com/mycochang/SP-MCP",
   "minSupVersion": "14.0.0",
   "permissions": ["nodeExecution"],
   "icon": "icon.svg",
   "categories": ["integration", "automation"],
-  "tags": ["mcp", "claude", "ai", "integration"],
+  "tags": ["mcp", "focus", "blocker"],
   "iFrame": true,
   "isSkipMenuEntry": true,
-  "hooks": ["taskUpdate", "taskComplete", "taskDelete", "currentTaskChange"],
+  "hooks": [],
   "changelog": {
+    "2.0.0": "Ruthless minimization into distraction blocker: strip all task/project/tag/board/habit CRUD and event hooks; keep read-only getTasks/getArchivedTasks for Stage 1A arbor-ops migration and preserve path.basename sanitization.",
     "1.0.0": "Initial release with full MCP bridge functionality"
   }
 }

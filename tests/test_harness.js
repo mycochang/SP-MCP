@@ -2,88 +2,53 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-// Mock Browser Environment
 global.window = {};
 global.console = console;
 
-// Mock PluginAPI
 global.PluginAPI = {
     calls: [],
-    
-    // Core execution mock
+    hooksRegistered: [],
+
     executeNodeScript: async ({ script, args }) => {
         try {
-            // Create a context with fs/path available
-            const sandbox = {
-                require: require,
-                args: args,
-                console: console
-            };
-            
-            // Wrap script in an async function to allow 'return' at top level
-            const wrappedScript = `(async () => { 
-                ${script} 
-            })()`;
-            
-            // Execute the script string
+            const sandbox = { require, args, console };
+            const wrappedScript = `(async () => { ${script} })()`;
             const result = await vm.runInNewContext(wrappedScript, sandbox);
-            return { success: true, result: result };
+            return { success: true, result };
         } catch (e) {
-            console.error('Mock executeNodeScript error:', e);
             return { success: false, error: e.message };
         }
     },
-    
-    // Feature mocks - to be expanded as needed
-    deleteTag: async (tagId) => {
-        global.PluginAPI.calls.push({ method: 'deleteTag', args: [tagId] });
-        return { success: true };
-    },
-    
-    updateTag: async (tagId, data) => {
-         global.PluginAPI.calls.push({ method: 'updateTag', args: [tagId, data] });
-         return { success: true };
+
+    registerHook: (name) => {
+        global.PluginAPI.hooksRegistered.push(name);
     },
 
-    dispatchAction: async (action) => {
-        global.PluginAPI.calls.push({ method: 'dispatchAction', args: [action] });
-        return { success: true };
+    getTasks: async () => {
+        global.PluginAPI.calls.push({ method: 'getTasks', args: [] });
+        return [{ id: 't1', title: 'Exportable Task', isDone: false }];
     },
 
-    // Stubs to prevent crashes
-    registerHook: () => {},
-    registerMenuEntry: () => {},
-    showSnack: () => {},
-    log: () => {},
-    getTasks: async () => [], 
-    updateTask: async (taskId, data) => {
-        global.PluginAPI.calls.push({ method: 'updateTask', args: [taskId, data] });
-        return { success: true };
+    getArchivedTasks: async () => {
+        global.PluginAPI.calls.push({ method: 'getArchivedTasks', args: [] });
+        return [{ id: 't0', title: 'Archived Task', isDone: true }];
     },
-    addProject: async () => {},
-    addTask: async () => {}
+
+    getAllProjects: async () => {
+        global.PluginAPI.calls.push({ method: 'getAllProjects', args: [] });
+        return [{ id: 'p1', title: 'Laserbird' }];
+    },
 };
 
 function loadPlugin() {
     let pluginCode = fs.readFileSync(path.join(__dirname, '../plugin.js'), 'utf8');
-    
-    // STRIP the automatic initialization at the end
-    // Look for "const mcpBridge = new MCPBridgePlugin();"
     const initStart = pluginCode.indexOf('const mcpBridge = new MCPBridgePlugin();');
     if (initStart !== -1) {
         pluginCode = pluginCode.substring(0, initStart);
     }
-    
-    // Add code to export the class
     pluginCode += '\nglobal.MCPBridgePlugin = MCPBridgePlugin;';
-    
-    // Eval in global context
     eval(pluginCode);
-    
-    // Manually instantiate
-    const plugin = new global.MCPBridgePlugin();
-    
-    return plugin;
+    return new global.MCPBridgePlugin();
 }
 
 module.exports = { loadPlugin, PluginAPI: global.PluginAPI };
