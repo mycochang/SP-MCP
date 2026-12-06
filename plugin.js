@@ -171,6 +171,41 @@ class MCPBridgePlugin {
           result = await PluginAPI.getAllProjects();
           break;
 
+        case 'applyFocusOnlyConfig': {
+          const sectionCfg = {
+            isFocusModeEnabled: true,
+            isTimeTrackingEnabled: false,
+            isSchedulerEnabled: false,
+            isPlannerEnabled: false,
+            isBoardsEnabled: false,
+            isScheduleDayPanelEnabled: false,
+            isIssuesPanelEnabled: false,
+            isProjectNotesEnabled: false,
+            isSyncIconEnabled: false,
+            isSearchEnabled: false,
+            isDonatePageEnabled: false,
+            isHabitsEnabled: false,
+            isFinishDayEnabled: false,
+            ...(command.overrides && typeof command.overrides === 'object'
+              ? command.overrides
+              : {}),
+          };
+          await PluginAPI.dispatchAction({
+            type: '[Global Config] Update Global Config Section',
+            sectionKey: 'appFeatures',
+            sectionCfg,
+            isSkipSnack: false,
+            meta: {
+              isPersistent: true,
+              entityType: 'GLOBAL_CONFIG',
+              entityId: 'appFeatures',
+              opType: 'UPD',
+            },
+          });
+          result = { applied: true, sectionKey: 'appFeatures', sectionCfg };
+          break;
+        }
+
         default:
           throw new Error(
             `Action "${command.action}" retired in SP-MCP v${PLUGIN_VERSION}: ` +

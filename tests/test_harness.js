@@ -38,6 +38,11 @@ global.PluginAPI = {
         global.PluginAPI.calls.push({ method: 'getAllProjects', args: [] });
         return [{ id: 'p1', title: 'Laserbird' }];
     },
+
+    dispatchAction: async (action) => {
+        global.PluginAPI.calls.push({ method: 'dispatchAction', args: [action] });
+        return { success: true };
+    },
 };
 
 function loadPlugin() {

@@ -93,6 +93,33 @@ async function runTests() {
         }
     });
 
+    await runTest('applyFocusOnlyConfig dispatches persistent updateGlobalConfigSection', async () => {
+        const plugin = setupEnv();
+        const cmdPath = path.join(cmdDir, 'apply_focus.json');
+        const command = { id: 'cmd_focus_preset', action: 'applyFocusOnlyConfig' };
+        fs.writeFileSync(cmdPath, JSON.stringify(command));
+
+        await plugin.executeCommand({ command, filename: 'apply_focus.json', path: cmdPath });
+
+        const resp = JSON.parse(fs.readFileSync(path.join(respDir, 'cmd_focus_preset_response.json'), 'utf8'));
+        const call = PluginAPI.calls.find(c => c.method === 'dispatchAction');
+        if (!resp.success || !call) {
+            throw new Error(`applyFocusOnlyConfig failed: ${JSON.stringify(resp)}`);
+        }
+        const action = call.args[0];
+        if (
+            action.type !== '[Global Config] Update Global Config Section' ||
+            action.sectionKey !== 'appFeatures' ||
+            action.sectionCfg.isFocusModeEnabled !== true ||
+            action.sectionCfg.isBoardsEnabled !== false ||
+            action.sectionCfg.isHabitsEnabled !== false ||
+            action.meta?.isPersistent !== true ||
+            action.meta?.opType !== 'UPD'
+        ) {
+            throw new Error(`Unexpected dispatched action: ${JSON.stringify(action)}`);
+        }
+    });
+
     await runTest('Retired write action (addTask) is rejected cleanly', async () => {
         const plugin = setupEnv();
         const cmdPath = path.join(cmdDir, 'add_task.json');
